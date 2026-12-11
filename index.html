@@ -100,13 +100,38 @@
 
     .hidden { display: none !important; }
 
-    /* REGISTRO */
+    /* REGISTRO / LOGIN */
     .auth-box {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 24px 20px;
       margin-top: 20px;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--bg-dark);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 9px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--gold);
+      color: #000;
     }
 
     .auth-box h2 {
@@ -163,6 +188,11 @@
       font-size: 1rem;
       cursor: pointer;
       transition: transform 0.1s;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-primary:active { transform: scale(0.98); }
@@ -343,7 +373,6 @@
     .sq.light { background: #cbd5e1; color: #0f172a; }
     .sq.dark { background: #334155; color: #f8fafc; }
     .sq.selected { background: #f59e0b !important; }
-    .sq.valid-move { box-shadow: inset 0 0 0 4px #10b981; }
 
     .checker-piece {
       width: 74%;
@@ -456,12 +485,13 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.85);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 200;
+      overflow-y: auto;
     }
 
     .modal-content {
@@ -471,6 +501,27 @@
       padding: 20px;
       width: 100%;
       max-width: 420px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .cvu-box {
+      background: var(--bg-dark);
+      border: 1px dashed var(--gold);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    .cvu-number {
+      font-family: monospace;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.5px;
+      word-break: break-all;
+      margin: 6px 0;
     }
 
     .support-fab {
@@ -527,35 +578,67 @@
 
   <div class="container">
 
-    <!-- PANTALLA 1: REGISTRO -->
-    <section id="view-auth" class="auth-box">
-      <h2>Bienvenido a Juega YA</h2>
-      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px;">
-        Duelos 1 vs 1 de pura habilidad. Gana monedas y canjéalas por premios reales.
-      </p>
-      <div class="auth-notice">
-        🎁 <strong>Bono de registro:</strong> Recibes <strong>10 monedas gratis</strong> al crear tu cuenta.<br><br>
-        ⚠️ <strong>Importante:</strong> Ingresa tu correo y teléfono reales. Serán necesarios para enviarte códigos digitales o coordinar la dirección de envío si canjeas premios físicos. Las monedas no son transferibles entre cuentas.
+    <!-- PANTALLA DE CARGA INICIAL -->
+    <div id="loading-screen" style="text-align: center; padding: 50px 0; color: var(--gold);">
+      Cargando Juega YA...
+    </div>
+
+    <!-- PANTALLA 1: REGISTRO / INICIO DE SESIÓN -->
+    <section id="view-auth" class="auth-box hidden">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tab-reg" onclick="toggleAuthMode('register')">Crear Cuenta</button>
+        <button type="button" class="auth-tab" id="tab-log" onclick="toggleAuthMode('login')">Ya tengo cuenta</button>
       </div>
-      <form id="register-form">
-        <div class="form-group">
-          <label>Nombre completo</label>
-          <input type="text" id="reg-name" placeholder="Ej. Camila Gómez" required />
+
+      <!-- FORMULARIO REGISTRO -->
+      <div id="register-block">
+        <h2>Bienvenido a Juega YA</h2>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px;">
+          Duelos 1 vs 1 de pura habilidad. Gana monedas y canjéalas por premios reales.
+        </p>
+        <div class="auth-notice">
+          🎁 <strong>Bono de registro:</strong> Recibes <strong>10 monedas gratis</strong> al crear tu cuenta.<br><br>
+          ⚠️ <strong>Importante:</strong> Ingresa tu correo y teléfono reales. Serán necesarios para enviarte códigos digitales o coordinar la dirección de envío si canjeas premios físicos. Las monedas no son transferibles entre cuentas.
         </div>
-        <div class="form-group">
-          <label>Correo electrónico real</label>
-          <input type="email" id="reg-email" placeholder="camila@email.com" required />
-        </div>
-        <div class="form-group">
-          <label>Número de WhatsApp / Teléfono real</label>
-          <input type="tel" id="reg-phone" placeholder="+54 9 11 1234-5678" required />
-        </div>
-        <div class="form-group">
-          <label>Contraseña</label>
-          <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres" minlength="6" required />
-        </div>
-        <button type="submit" class="btn-primary">Crear cuenta y recibir 10 🪙</button>
-      </form>
+        <form id="register-form">
+          <div class="form-group">
+            <label>Nombre completo</label>
+            <input type="text" id="reg-name" placeholder="Ej. Camila Gómez" required />
+          </div>
+          <div class="form-group">
+            <label>Correo electrónico real</label>
+            <input type="email" id="reg-email" placeholder="camila@email.com" required />
+          </div>
+          <div class="form-group">
+            <label>Número de WhatsApp / Teléfono real</label>
+            <input type="tel" id="reg-phone" placeholder="+54 9 11 1234-5678" required />
+          </div>
+          <div class="form-group">
+            <label>Contraseña</label>
+            <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres" minlength="6" required />
+          </div>
+          <button type="submit" id="btn-reg-submit" class="btn-primary">Crear cuenta y recibir 10 🪙</button>
+        </form>
+      </div>
+
+      <!-- FORMULARIO LOGIN -->
+      <div id="login-block" class="hidden">
+        <h2>Iniciar Sesión</h2>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">
+          Ingresa con tu correo y contraseña registrados en Juega YA.
+        </p>
+        <form id="login-form">
+          <div class="form-group">
+            <label>Correo electrónico</label>
+            <input type="email" id="log-email" placeholder="camila@email.com" required />
+          </div>
+          <div class="form-group">
+            <label>Contraseña</label>
+            <input type="password" id="log-pass" placeholder="Tu contraseña" required />
+          </div>
+          <button type="submit" id="btn-log-submit" class="btn-primary">Entrar a jugar</button>
+        </form>
+      </div>
     </section>
 
     <!-- PANTALLA 2: LOBBY DE JUEGOS -->
@@ -721,7 +804,7 @@
       <div class="auth-box" style="margin-top: 0;">
         <h2>Mi Perfil</h2>
         <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
-          Datos registrados para entrega de premios y envíos:
+          Datos registrados en la nube para entrega de premios y envíos:
         </p>
         <div style="background: var(--bg-dark); padding: 14px; border-radius: 10px; font-size: 0.9rem; line-height: 1.8;">
           <div><strong>Nombre:</strong> <span id="prof-name">-</span></div>
@@ -729,9 +812,12 @@
           <div><strong>Teléfono:</strong> <span id="prof-phone">-</span></div>
           <div><strong>Saldo actual:</strong> <span id="prof-coins" style="color: var(--gold); font-weight: bold;">0</span> 🪙</div>
         </div>
-        <div class="auth-notice" style="margin-top: 14px; margin-bottom: 0;">
+        <div class="auth-notice" style="margin-top: 14px; margin-bottom: 14px;">
           🔒 Por seguridad y transparencia, las monedas de <strong>Juega YA</strong> son personales e intransferibles entre usuarios.
         </div>
+        <button class="btn-secondary" style="border-color: var(--danger); color: var(--danger);" onclick="logoutUser()">
+          Cerrar sesión
+        </button>
       </div>
     </section>
 
@@ -758,19 +844,50 @@
     </button>
   </nav>
 
-  <!-- MODAL: RECARGA DE MONEDAS -->
+  <!-- MODAL: RECARGA DE MONEDAS CON CVU -->
   <div id="modal-recharge" class="modal-backdrop hidden">
     <div class="modal-content">
-      <h3 style="color: var(--gold); margin-bottom: 8px;">Cargar Monedas</h3>
-      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
-        Selecciona un paquete para competir en mesas Principiante (25), Intermedio (50) o Profesional (100).
+      <h3 style="color: var(--gold); margin-bottom: 6px;">Cargar Monedas</h3>
+      <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">
+        1. Selecciona el paquete de monedas que deseas cargar:
       </p>
-      <div style="display: grid; gap: 10px; margin-bottom: 14px;">
-        <button class="btn-secondary" onclick="addCoins(50)">🪙 50 Monedas — $5.000 ARS</button>
-        <button class="btn-secondary" onclick="addCoins(100)">🪙 100 Monedas — $10.000 ARS</button>
-        <button class="btn-primary" onclick="addCoins(250)">🪙 250 Monedas — $24.000 ARS</button>
+
+      <div class="tier-grid">
+        <div class="tier-btn active" onclick="selectDepositPack(50, 5000, this)">
+          <span class="t-name">50 🪙</span>
+          <span class="t-cost">$5.000</span>
+        </div>
+        <div class="tier-btn" onclick="selectDepositPack(100, 10000, this)">
+          <span class="t-name">100 🪙</span>
+          <span class="t-cost">$10.000</span>
+        </div>
+        <div class="tier-btn" onclick="selectDepositPack(250, 24000, this)">
+          <span class="t-name">250 🪙</span>
+          <span class="t-cost">$24.000</span>
+        </div>
       </div>
-      <button class="btn-secondary" onclick="closeModal('modal-recharge')">Cerrar</button>
+
+      <p style="font-size: 0.84rem; color: var(--text-muted);">
+        2. Transfiere <strong id="deposit-amount-label" style="color: #fff;">$5.000 ARS</strong> al siguiente CVU:
+      </p>
+
+      <div class="cvu-box">
+        <div style="font-size: 0.75rem; color: var(--text-muted);">CVU Oficial Juega YA</div>
+        <div class="cvu-number" id="official-cvu">0000085700279591636723</div>
+        <button type="button" class="btn-secondary" style="padding: 6px 12px; width: auto; font-size: 0.8rem;" onclick="copyCVU()">
+          📋 Copiar CVU
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label>3. Nombre del titular que transfiere / N° de operación</label>
+        <input type="text" id="deposit-reference" placeholder="Ej. Juan Pérez - Comp. #49102" />
+      </div>
+
+      <button class="btn-primary" id="btn-submit-deposit" onclick="submitDepositRequest()">
+        Informar transferencia (<span id="deposit-coins-label">50</span> 🪙)
+      </button>
+      <button class="btn-secondary" style="margin-top: 8px;" onclick="closeModal('modal-recharge')">Cerrar</button>
     </div>
   </div>
 
@@ -787,7 +904,7 @@
         </div>
       </div>
 
-      <button class="btn-primary" onclick="confirmRedeem()">Confirmar Canje</button>
+      <button class="btn-primary" id="btn-confirm-redeem" onclick="confirmRedeem()">Confirmar Canje</button>
       <button class="btn-secondary" style="margin-top: 8px;" onclick="closeModal('modal-redeem')">Cancelar</button>
     </div>
   </div>
@@ -800,6 +917,7 @@
         Selecciona una consulta rápida o comunícate con nuestro equipo:
       </p>
       <button class="faq-btn" onclick="showFaqAnswer('monedas')">🪙 ¿Cómo funcionan las monedas y los niveles?</button>
+      <button class="faq-btn" onclick="showFaqAnswer('cargas')">💳 ¿Cuánto demora en acreditarse mi carga por CVU?</button>
       <button class="faq-btn" onclick="showFaqAnswer('salas')">🤝 ¿Cómo creo una sala privada con un amigo?</button>
       <button class="faq-btn" onclick="showFaqAnswer('envios')">📦 ¿Cómo recibo mi premio de la tienda?</button>
 
@@ -814,9 +932,31 @@
     </div>
   </div>
 
-  <script>
-    // --- ESTADO GLOBAL DE LA APP ---
-    let user = JSON.parse(localStorage.getItem('juegaya_user')) || null;
+  <!-- FIREBASE SDK MODULAR Y LÓGICA COMPLETA -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, updateDoc, increment, onSnapshot, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCkn8PozWuWdkwxusVY9GRnMOOwOfzL474",
+      authDomain: "juega-ya-40fa7.firebaseapp.com",
+      projectId: "juega-ya-40fa7",
+      storageBucket: "juega-ya-40fa7.firebasestorage.app",
+      messagingSenderId: "286650258830",
+      appId: "1:286650258830:web:603fffd1197ba3879e20df",
+      measurementId: "G-LFJ4B62VHK"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // --- ESTADO GLOBAL ---
+    let currentUserUID = null;
+    let userData = null;
+    let unsubscribeUser = null;
+
     let currentGame = 'damas';
     let selectedTierCost = 25;
     let selectedTierName = 'Principiante';
@@ -824,7 +964,10 @@
     let currentPot = 0;
     let selectedStoreItem = null;
 
-    // Catálogo ordenado por cantidad de monedas (sin niveles)
+    // Estado del paquete seleccionado para depósito CVU
+    let selectedDepositCoins = 50;
+    let selectedDepositPesos = 5000;
+
     const storeCatalog = [
       { id: 1, name: 'Recarga Celular $3.000', cost: 40, type: 'digital', emoji: '📱', desc: 'Pin de recarga inmediata para Claro, Personal o Movistar.' },
       { id: 2, name: 'Gift Card Free Fire / Roblox', cost: 65, type: 'digital', emoji: '💎', desc: 'Código digital de diamantes/Robux entregado al instante.' },
@@ -834,53 +977,122 @@
       { id: 6, name: 'Zapatillas Urbanas / Deportivas', cost: 950, type: 'physical', emoji: '👟', desc: 'Envío sin cargo a tu dirección registrada.' }
     ];
 
-    // --- INICIALIZACIÓN ---
-    window.onload = () => {
-      if (user) {
-        initLoggedInUI();
-      }
-      renderStore();
-    };
+    // --- DETECCIÓN DE SESIÓN EN FIREBASE ---
+    onAuthStateChanged(auth, async (firebaseUser) => {
+      document.getElementById('loading-screen').classList.add('hidden');
+      if (firebaseUser) {
+        currentUserUID = firebaseUser.uid;
+        if (unsubscribeUser) unsubscribeUser();
 
-    document.getElementById('register-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      user = {
-        name: document.getElementById('reg-name').value.trim(),
-        email: document.getElementById('reg-email').value.trim(),
-        phone: document.getElementById('reg-phone').value.trim(),
-        coins: 10 // Bono de bienvenida de 10 monedas
-      };
-      saveUser();
-      alert('¡Cuenta creada con éxito! Recibiste 10 monedas de bienvenida.');
-      initLoggedInUI();
+        unsubscribeUser = onSnapshot(doc(db, "users", currentUserUID), (docSnap) => {
+          if (docSnap.exists()) {
+            userData = docSnap.data();
+            updateUIWithUser();
+          }
+        });
+      } else {
+        currentUserUID = null;
+        userData = null;
+        if (unsubscribeUser) unsubscribeUser();
+        showAuthScreen();
+      }
     });
 
-    function saveUser() {
-      localStorage.setItem('juegaya_user', JSON.stringify(user));
-      updateCoinUI();
+    function showAuthScreen() {
+      document.getElementById('view-auth').classList.remove('hidden');
+      ['wallet-container', 'bottom-nav', 'support-fab', 'view-lobby', 'view-modes', 'view-arena', 'view-store', 'view-profile'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
     }
 
-    function updateCoinUI() {
-      if (!user) return;
-      document.getElementById('coin-balance').innerText = user.coins;
-      document.getElementById('prof-coins').innerText = user.coins;
-    }
-
-    function initLoggedInUI() {
+    function updateUIWithUser() {
       document.getElementById('view-auth').classList.add('hidden');
       document.getElementById('wallet-container').classList.remove('hidden');
       document.getElementById('bottom-nav').classList.remove('hidden');
       document.getElementById('support-fab').classList.remove('hidden');
 
-      document.getElementById('prof-name').innerText = user.name;
-      document.getElementById('prof-email').innerText = user.email;
-      document.getElementById('prof-phone').innerText = user.phone;
-      updateCoinUI();
-      switchTab('lobby');
+      document.getElementById('coin-balance').innerText = userData.coins;
+      document.getElementById('prof-coins').innerText = userData.coins;
+      document.getElementById('prof-name').innerText = userData.name;
+      document.getElementById('prof-email').innerText = userData.email;
+      document.getElementById('prof-phone').innerText = userData.phone;
+
+      const anyVisible = ['view-lobby', 'view-modes', 'view-arena', 'view-store', 'view-profile'].some(id => !document.getElementById(id).classList.contains('hidden'));
+      if (!anyVisible) {
+        window.switchTab('lobby');
+      }
     }
 
+    // --- REGISTRO Y LOGIN ---
+    window.toggleAuthMode = (mode) => {
+      if (mode === 'register') {
+        document.getElementById('tab-reg').classList.add('active');
+        document.getElementById('tab-log').classList.remove('active');
+        document.getElementById('register-block').classList.remove('hidden');
+        document.getElementById('login-block').classList.add('hidden');
+      } else {
+        document.getElementById('tab-log').classList.add('active');
+        document.getElementById('tab-reg').classList.remove('active');
+        document.getElementById('login-block').classList.remove('hidden');
+        document.getElementById('register-block').classList.add('hidden');
+      }
+    };
+
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-reg-submit');
+      btn.disabled = true;
+      btn.innerText = 'Creando cuenta...';
+
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const pass = document.getElementById('reg-pass').value;
+
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await setDoc(doc(db, "users", cred.user.uid), {
+          name,
+          email,
+          phone,
+          coins: 10,
+          transferable: false,
+          createdAt: serverTimestamp()
+        });
+        alert('🎉 ¡Cuenta creada en la nube! Recibiste tus 10 monedas de bienvenida.');
+      } catch (err) {
+        alert('Error al registrar: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Crear cuenta y recibir 10 🪙';
+      }
+    });
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-log-submit');
+      btn.disabled = true;
+      btn.innerText = 'Ingresando...';
+
+      const email = document.getElementById('log-email').value.trim();
+      const pass = document.getElementById('log-pass').value;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        alert('Correo o contraseña incorrectos.');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Entrar a jugar';
+      }
+    });
+
+    window.logoutUser = async () => {
+      await signOut(auth);
+    };
+
     // --- NAVEGACIÓN ---
-    function switchTab(tab) {
+    window.switchTab = (tab) => {
       ['view-lobby', 'view-modes', 'view-arena', 'view-store', 'view-profile'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
       });
@@ -898,10 +1110,10 @@
         document.getElementById('view-profile').classList.remove('hidden');
         document.getElementById('nav-profile').classList.add('active');
       }
-    }
+    };
 
     // --- CONFIGURACIÓN DE JUEGOS Y MODOS ---
-    function selectGame(gameKey) {
+    window.selectGame = (gameKey) => {
       currentGame = gameKey;
       const names = { damas: 'Damas Clásicas', ajedrez: 'Ajedrez Blitz', pool: 'Pool 8-Ball' };
       document.getElementById('selected-game-title').innerText = names[gameKey];
@@ -909,45 +1121,53 @@
 
       document.getElementById('view-lobby').classList.add('hidden');
       document.getElementById('view-modes').classList.remove('hidden');
-    }
+    };
 
-    function selectTier(cost, name, btnEl) {
+    window.selectTier = (cost, name, btnEl) => {
       selectedTierCost = cost;
       selectedTierName = name;
-      document.querySelectorAll('.tier-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#view-modes .tier-btn').forEach(b => b.classList.remove('active'));
       btnEl.classList.add('active');
       document.getElementById('btn-tier-cost').innerText = cost;
       document.getElementById('btn-tier-prize').innerText = cost * 2;
-    }
+    };
 
-    function createPrivateRoom() {
-      if (user.coins < 1) {
+    window.createPrivateRoom = async () => {
+      if (!userData || userData.coins < 1) {
         alert('Necesitas al menos 1 moneda para crear una sala privada.');
         return;
       }
-      user.coins -= 1; // Solo consume 1 moneda al creador
-      saveUser();
       const randomCode = 'JYA-' + Math.floor(1000 + Math.random() * 9000);
+      await updateDoc(doc(db, "users", currentUserUID), {
+        coins: increment(-1)
+      });
+      await addDoc(collection(db, "private_rooms"), {
+        code: randomCode,
+        game: currentGame,
+        creatorUid: currentUserUID,
+        createdAt: serverTimestamp()
+      });
+
       document.getElementById('room-code-display').innerText = randomCode;
       document.getElementById('private-room-box').classList.remove('hidden');
-    }
+    };
 
-    function startMatch(mode) {
+    window.startMatch = async (mode) => {
       currentMatchMode = mode;
       currentPot = 0;
 
       if (mode === 'competitive') {
-        if (user.coins < selectedTierCost) {
+        if (!userData || userData.coins < selectedTierCost) {
           alert(`No tienes suficientes monedas para el nivel ${selectedTierName} (${selectedTierCost} monedas).`);
-          openRechargeModal();
+          window.openRechargeModal();
           return;
         }
-        user.coins -= selectedTierCost;
-        currentPot = selectedTierCost * 2; // Pozo total para el ganador
-        saveUser();
+        await updateDoc(doc(db, "users", currentUserUID), {
+          coins: increment(-selectedTierCost)
+        });
+        currentPot = selectedTierCost * 2;
       }
 
-      // Configurar pantalla Arena
       document.getElementById('view-modes').classList.add('hidden');
       document.getElementById('view-arena').classList.remove('hidden');
 
@@ -962,13 +1182,11 @@
         document.getElementById('arena-mode-label').innerText = 'Sala Privada Amistosa (Sin apuesta)';
         document.getElementById('arena-opponent-name').innerText = 'Amigo Invitado';
       } else {
-        // Rival anónimo aleatorio para evitar arreglos
         const randomRival = 'Jugador #' + Math.floor(1000 + Math.random() * 8999);
         document.getElementById('arena-mode-label').innerText = `Duelo ${selectedTierName} • Pozo: ${currentPot} 🪙`;
         document.getElementById('arena-opponent-name').innerText = randomRival;
       }
 
-      // Mostrar el tablero correspondiente
       ['game-damas-container', 'game-ajedrez-container', 'game-pool-container'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
       });
@@ -983,26 +1201,27 @@
         document.getElementById('game-pool-container').classList.remove('hidden');
         initPool();
       }
-    }
+    };
 
-    function finishMatch(playerWon) {
+    window.finishMatch = async (playerWon) => {
       if (playerWon && currentMatchMode === 'competitive') {
-        user.coins += currentPot;
-        saveUser();
-        alert(`🎉 ¡Ganaste la partida! Se acreditaron ${currentPot} monedas a tu cuenta.`);
+        await updateDoc(doc(db, "users", currentUserUID), {
+          coins: increment(currentPot)
+        });
+        alert(`🎉 ¡Ganaste la partida! Se acreditaron ${currentPot} monedas en tu cuenta.`);
       } else if (playerWon) {
         alert('🎉 ¡Victoria! Excelente partida.');
       } else {
         alert('Has perdido la partida. ¡Sigue practicando!');
       }
-      switchTab('lobby');
-    }
+      window.switchTab('lobby');
+    };
 
-    function abandonMatch() {
+    window.abandonMatch = () => {
       if (confirm('¿Seguro que deseas abandonar? Si es un duelo competitivo perderás las monedas en juego.')) {
-        switchTab('lobby');
+        window.switchTab('lobby');
       }
-    }
+    };
 
     // --- JUEGO 1: DAMAS CLÁSICAS ---
     let damasBoard = [];
@@ -1059,7 +1278,6 @@
         const piece = damasBoard[selectedChecker.r][selectedChecker.c];
         const validDir = piece.king ? Math.abs(dr) === 1 : dr === -1;
 
-        // Movimiento simple
         if (validDir && Math.abs(dc) === 1) {
           damasBoard[r][c] = piece;
           damasBoard[selectedChecker.r][selectedChecker.c] = null;
@@ -1067,9 +1285,7 @@
           selectedChecker = null;
           renderDamas();
           botDamasTurn();
-        }
-        // Captura
-        else if (Math.abs(dr) === 2 && Math.abs(dc) === 2) {
+        } else if (Math.abs(dr) === 2 && Math.abs(dc) === 2) {
           const midR = selectedChecker.r + dr / 2;
           const midC = selectedChecker.c + dc / 2;
           const midPiece = damasBoard[midR][midC];
@@ -1099,7 +1315,7 @@
                 const nr = r + dr, nc = c + dc;
                 const jr = r + dr * 2, jc = c + dc * 2;
                 if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && damasBoard[nr]?.[nc]?.color === 'red' && !damasBoard[jr][jc]) {
-                  moves.unshift({ from: [r, c], to: [jr, jc], cap: [nr, nc] }); // Prioriza comer
+                  moves.unshift({ from: [r, c], to: [jr, jc], cap: [nr, nc] });
                 } else if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && !damasBoard[nr][nc]) {
                   moves.push({ from: [r, c], to: [nr, nc], cap: null });
                 }
@@ -1108,7 +1324,7 @@
           }
         }
         if (moves.length === 0) {
-          finishMatch(true);
+          window.finishMatch(true);
           return;
         }
         const chosen = moves[0];
@@ -1175,22 +1391,22 @@
         selectedChessSq = null;
         renderAjedrez();
         if (move) {
-          if (chess.in_checkmate()) { finishMatch(true); return; }
+          if (chess.in_checkmate()) { window.finishMatch(true); return; }
           document.getElementById('turn-indicator').innerText = 'Rival pensando...';
           setTimeout(() => {
             const moves = chess.moves();
-            if (moves.length === 0) { finishMatch(true); return; }
+            if (moves.length === 0) { window.finishMatch(true); return; }
             const randMove = moves[Math.floor(Math.random() * moves.length)];
             chess.move(randMove);
             renderAjedrez();
-            if (chess.in_checkmate()) { finishMatch(false); return; }
+            if (chess.in_checkmate()) { window.finishMatch(false); return; }
             document.getElementById('turn-indicator').innerText = 'Tu turno (Blancas)';
           }, 500);
         }
       }
     }
 
-    // --- JUEGO 3: POOL 8-BALL (FÍSICA 2D) ---
+    // --- JUEGO 3: POOL 8-BALL ---
     let poolAnim = null;
     function initPool() {
       const canvas = document.getElementById('pool-canvas');
@@ -1198,11 +1414,11 @@
       document.getElementById('turn-indicator').innerText = 'Tu tiro — Arrastra desde la bola blanca';
 
       let balls = [
-        { x: 170, y: 380, vx: 0, vy: 0, color: '#ffffff', r: 10 }, // Blanca
+        { x: 170, y: 380, vx: 0, vy: 0, color: '#ffffff', r: 10 },
         { x: 170, y: 150, vx: 0, vy: 0, color: '#facc15', r: 10 },
         { x: 158, y: 130, vx: 0, vy: 0, color: '#ef4444', r: 10 },
         { x: 182, y: 130, vx: 0, vy: 0, color: '#3b82f6', r: 10 },
-        { x: 170, y: 110, vx: 0, vy: 0, color: '#111827', r: 10 }  // Negra 8
+        { x: 170, y: 110, vx: 0, vy: 0, color: '#111827', r: 10 }
       ];
 
       const pockets = [
@@ -1252,7 +1468,6 @@
       function loop() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // Troneras
         ctx.fillStyle = '#050505';
         pockets.forEach(p => {
           ctx.beginPath();
@@ -1260,7 +1475,6 @@
           ctx.fill();
         });
 
-        // Actualizar física
         for (let i = 0; i < balls.length; i++) {
           let b = balls[i];
           b.x += b.vx;
@@ -1270,11 +1484,9 @@
           if (Math.abs(b.vx) < 0.05) b.vx = 0;
           if (Math.abs(b.vy) < 0.05) b.vy = 0;
 
-          // Rebote bandas
           if (b.x < 16 || b.x > canvas.width - 16) { b.vx *= -0.9; b.x = Math.max(16, Math.min(canvas.width - 16, b.x)); }
           if (b.y < 16 || b.y > canvas.height - 16) { b.vy *= -0.9; b.y = Math.max(16, Math.min(canvas.height - 16, b.y)); }
 
-          // Colisiones entre bolas
           for (let j = i + 1; j < balls.length; j++) {
             let b2 = balls[j];
             const dx = b2.x - b.x, dy = b2.y - b.y;
@@ -1287,14 +1499,12 @@
             }
           }
 
-          // Dibujar bola
           ctx.fillStyle = b.color;
           ctx.beginPath();
           ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Línea de apuntado
         if (dragging) {
           const cue = balls[0];
           ctx.strokeStyle = 'rgba(255,255,255,0.7)';
@@ -1311,7 +1521,7 @@
       loop();
     }
 
-    // --- TIENDA Y CANJES ---
+    // --- TIENDA Y CANJES GUARDADOS EN FIRESTORE ---
     function renderStore() {
       const grid = document.getElementById('store-items-grid');
       grid.innerHTML = '';
@@ -1329,11 +1539,12 @@
         grid.appendChild(card);
       });
     }
+    renderStore();
 
-    function openRedeemModal(id) {
+    window.openRedeemModal = (id) => {
       selectedStoreItem = storeCatalog.find(i => i.id === id);
-      if (user.coins < selectedStoreItem.cost) {
-        alert(`Te faltan ${selectedStoreItem.cost - user.coins} monedas para canjear "${selectedStoreItem.name}".`);
+      if (!userData || userData.coins < selectedStoreItem.cost) {
+        alert(`Te faltan ${selectedStoreItem.cost - (userData?.coins || 0)} monedas para canjear "${selectedStoreItem.name}".`);
         return;
       }
       document.getElementById('redeem-title').innerText = selectedStoreItem.name;
@@ -1345,60 +1556,130 @@
         document.getElementById('shipping-fields').classList.add('hidden');
       }
       document.getElementById('modal-redeem').classList.remove('hidden');
-    }
+    };
 
-    function confirmRedeem() {
-      if (selectedStoreItem.type === 'physical') {
-        const addr = document.getElementById('ship-address').value.trim();
-        if (!addr) {
-          alert('Por favor ingresa tu dirección completa para coordinar el envío.');
-          return;
+    window.confirmRedeem = async () => {
+      const addr = document.getElementById('ship-address').value.trim();
+      if (selectedStoreItem.type === 'physical' && !addr) {
+        alert('Por favor ingresa tu dirección completa para coordinar el envío.');
+        return;
+      }
+
+      const btn = document.getElementById('btn-confirm-redeem');
+      btn.disabled = true;
+      btn.innerText = 'Procesando canje...';
+
+      try {
+        await updateDoc(doc(db, "users", currentUserUID), {
+          coins: increment(-selectedStoreItem.cost)
+        });
+
+        await addDoc(collection(db, "redemptions"), {
+          uid: currentUserUID,
+          userName: userData.name,
+          userEmail: userData.email,
+          userPhone: userData.phone,
+          itemName: selectedStoreItem.name,
+          itemType: selectedStoreItem.type,
+          cost: selectedStoreItem.cost,
+          shippingAddress: selectedStoreItem.type === 'physical' ? addr : 'Digital',
+          status: 'pendiente',
+          createdAt: serverTimestamp()
+        });
+
+        window.closeModal('modal-redeem');
+
+        if (selectedStoreItem.type === 'digital') {
+          const fakeCode = 'JYA-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+          alert(`✅ ¡Canje registrado!\n\nTu código digital es: ${fakeCode}\nTambién lo enviaremos a ${userData.email}.`);
+        } else {
+          alert(`✅ ¡Canje registrado!\n\nNos comunicaremos a tu WhatsApp (${userData.phone}) para coordinar el envío a ${addr}.`);
         }
+      } catch (err) {
+        alert('Error al procesar el canje: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Confirmar Canje';
       }
-      user.coins -= selectedStoreItem.cost;
-      saveUser();
-      closeModal('modal-redeem');
+    };
 
-      if (selectedStoreItem.type === 'digital') {
-        const fakeCode = 'JYA-' + Math.random().toString(36).substring(2, 10).toUpperCase();
-        alert(`✅ ¡Canje exitoso!\n\nTu código digital es: ${fakeCode}\nTambién lo enviamos a ${user.email}.`);
-      } else {
-        alert(`✅ ¡Canje confirmado!\n\nNos comunicaremos a tu WhatsApp (${user.phone}) con el código de seguimiento de tu envío.`);
-      }
-    }
-
-    // --- RECARGAS Y MODALES ---
-    function openRechargeModal() {
+    // --- RECARGAS POR CVU ---
+    window.openRechargeModal = () => {
+      document.getElementById('deposit-reference').value = '';
       document.getElementById('modal-recharge').classList.remove('hidden');
-    }
+    };
 
-    function addCoins(amount) {
-      user.coins += amount;
-      saveUser();
-      closeModal('modal-recharge');
-      alert(`🪙 ¡Se acreditaron ${amount} monedas a tu saldo!`);
-    }
+    window.selectDepositPack = (coins, pesos, btnEl) => {
+      selectedDepositCoins = coins;
+      selectedDepositPesos = pesos;
+      document.querySelectorAll('#modal-recharge .tier-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.getElementById('deposit-amount-label').innerText = `$${pesos.toLocaleString('es-AR')} ARS`;
+      document.getElementById('deposit-coins-label').innerText = coins;
+    };
 
-    function closeModal(id) {
+    window.copyCVU = () => {
+      const cvu = document.getElementById('official-cvu').innerText;
+      navigator.clipboard.writeText(cvu);
+      alert('✅ CVU copiado: ' + cvu);
+    };
+
+    window.submitDepositRequest = async () => {
+      const ref = document.getElementById('deposit-reference').value.trim();
+      if (!ref) {
+        alert('Por favor ingresa el nombre del titular o número de comprobante de tu transferencia.');
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-deposit');
+      btn.disabled = true;
+      btn.innerText = 'Enviando aviso...';
+
+      try {
+        await addDoc(collection(db, "deposits"), {
+          uid: currentUserUID,
+          userName: userData.name,
+          userEmail: userData.email,
+          userPhone: userData.phone,
+          coinsRequested: selectedDepositCoins,
+          amountARS: selectedDepositPesos,
+          cvuDestination: '0000085700279591636723',
+          transferReference: ref,
+          status: 'pendiente',
+          createdAt: serverTimestamp()
+        });
+
+        window.closeModal('modal-recharge');
+        alert(`✅ ¡Aviso de transferencia enviado!\n\nPaquete: ${selectedDepositCoins} monedas ($${selectedDepositPesos.toLocaleString('es-AR')} ARS).\nEn cuanto verifiquemos el ingreso en el CVU se acreditarán en tu cuenta.`);
+      } catch (err) {
+        alert('Error al enviar el aviso: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = `Informar transferencia (${selectedDepositCoins} 🪙)`;
+      }
+    };
+
+    window.closeModal = (id) => {
       document.getElementById(id).classList.add('hidden');
-    }
+    };
 
     // --- ASISTENCIA HÍBRIDA ---
-    function toggleSupportModal() {
+    window.toggleSupportModal = () => {
       document.getElementById('faq-reply-box').classList.add('hidden');
       document.getElementById('modal-support').classList.remove('hidden');
-    }
+    };
 
-    function showFaqAnswer(topic) {
+    window.showFaqAnswer = (topic) => {
       const box = document.getElementById('faq-reply-box');
       const answers = {
         monedas: 'Al registrarte recibes 10 monedas gratis. En Duelos 1 vs 1 eliges el nivel (25, 50 o 100 monedas) y el ganador se lleva el 100% del pozo. Las monedas no son transferibles entre cuentas.',
+        cargas: 'Transfiere al CVU oficial 0000085700279591636723, informa el comprobante en la app y en pocos minutos nuestro equipo valida el ingreso y acredita tus monedas.',
         salas: 'Entra a cualquier juego, toca "Crear sala privada" (cuesta 1 moneda solo a quien crea la sala) y comparte el código con tu amigo.',
         envios: 'Los premios digitales te entregan el código en pantalla y por correo al instante. Para premios físicos nos comunicamos por WhatsApp con tus datos reales registrados.'
       };
       box.innerText = answers[topic];
       box.classList.remove('hidden');
-    }
+    };
   </script>
 </body>
 </html>
