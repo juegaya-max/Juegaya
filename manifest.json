@@ -1,0 +1,17 @@
+{
+  "short_name": "Juega YA",
+  "name": "Juega YA — Duelos de Habilidad y Premios",
+  "icons": [
+    {
+      "src": "logo.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "./index.html",
+  "background_color": "#22060a",
+  "theme-color": "#22060a",
+  "display": "standalone",
+  "orientation": "portrait"
+}
